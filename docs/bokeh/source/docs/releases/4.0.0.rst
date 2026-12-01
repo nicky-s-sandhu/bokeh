@@ -49,6 +49,9 @@ New features
   a shorthand for ``tools=[]`` with ``toolbar_location=None``. BokehJS'
   ``figure()`` API supports the equivalent ``tools: null``
   (:bokeh-issue:`15747`).
+* Added :class:`~bokeh.models.KeyboardTool` for zooming, panning and paging plots
+  with the keyboard. It's off by default, is toggled with a toolbar icon and handles
+  keys only when the plot has focus.
 * Reduced verboseness of server debug logs (:bokeh-pull:`13038`)
 * ``ContourRenderer.add_labels()`` labels contour levels and can leave a gap in
   the contour stroke behind each label.

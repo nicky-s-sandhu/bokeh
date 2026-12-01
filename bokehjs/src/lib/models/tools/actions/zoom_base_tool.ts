@@ -8,6 +8,73 @@ import {scale_range} from "core/util/zoom"
 import type * as p from "core/properties"
 import {logger} from "core/logging"
 
+/** Scales of the frame and of any renderers that use their own coordinates. */
+export function collect_scales(plot_view: XYPlotView, renderers: DataRenderer[] | "auto", level: number): {x_scales: Scale[], y_scales: Scale[]} {
+  const {frame} = plot_view
+
+  const x_frame_scales = new Map(frame.x_scales)
+  const y_frame_scales = new Map(frame.y_scales)
+
+  if (renderers != "auto") {
+    const x_range_names = new Set<string>()
+    const y_range_names = new Set<string>()
+
+    for (const renderer of renderers) {
+      if (renderer.coordinates == null) {
+        x_range_names.add(renderer.x_range_name)
+        y_range_names.add(renderer.y_range_name)
+      }
+    }
+
+    for (const name of x_frame_scales.keys()) {
+      if (!x_range_names.has(name)) {
+        x_frame_scales.delete(name)
+      }
+    }
+    for (const name of y_frame_scales.keys()) {
+      if (!y_range_names.has(name)) {
+        y_frame_scales.delete(name)
+      }
+    }
+  }
+
+  const x_scales = [...x_frame_scales.values()]
+  const y_scales = [...y_frame_scales.values()]
+
+  const data_renderers = renderers != "auto" ? renderers : plot_view.model.data_renderers
+
+  for (const renderer of data_renderers) {
+    if (renderer.coordinates == null) {
+      continue
+    }
+
+    const rv = plot_view.views.get_one(renderer)
+
+    const process = (scale: Scale, dim: "x" | "y") => {
+      for (let i = 0; i < level; i++) {
+        if (scale instanceof CompositeScale) {
+          scale = scale.source_scale
+        } else {
+          logger.warn(`can't reach sub-coordinate level ${level} for ${scale} in ${dim} dimension; stopped at ${i}`)
+          break
+        }
+      }
+
+      if (scale instanceof CompositeScale) {
+        return scale.target_scale
+      } else {
+        return scale
+      }
+    }
+
+    const {x_scale, y_scale} = rv.coordinates
+    x_scales.push(process(x_scale, "x"))
+    y_scales.push(process(y_scale, "y"))
+  }
+
+  return {x_scales, y_scales}
+}
+
 export abstract class ZoomBaseToolView extends PlotActionToolView<XYPlotView> {
   declare model: ZoomBaseTool
 
@@ -19,70 +86,9 @@ export abstract class ZoomBaseToolView extends PlotActionToolView<XYPlotView> {
     const x_axis = dimensions == "width"  || dimensions == "both"
     const y_axis = dimensions == "height" || dimensions == "both"
 
-    const {frame} = this.plot_view
-    const {x_target, y_target} = frame
-
-    const x_frame_scales = new Map(frame.x_scales)
-    const y_frame_scales = new Map(frame.y_scales)
-
-    const {renderers} = this.model
-    if (renderers != "auto") {
-      const x_range_names = new Set<string>()
-      const y_range_names = new Set<string>()
-
-      for (const renderer of renderers) {
-        if (renderer.coordinates == null) {
-          x_range_names.add(renderer.x_range_name)
-          y_range_names.add(renderer.y_range_name)
-        }
-      }
-
-      for (const name of x_frame_scales.keys()) {
-        if (!x_range_names.has(name)) {
-          x_frame_scales.delete(name)
-        }
-      }
-      for (const name of y_frame_scales.keys()) {
-        if (!y_range_names.has(name)) {
-          y_frame_scales.delete(name)
-        }
-      }
-    }
-
-    const x_scales = [...x_frame_scales.values()]
-    const y_scales = [...y_frame_scales.values()]
-
-    const data_renderers = renderers != "auto" ? renderers : this.plot_view.model.data_renderers
-
-    for (const renderer of data_renderers) {
-      if (renderer.coordinates == null) {
-        continue
-      }
-
-      const rv = this.plot_view.views.get_one(renderer)
-
-      const process = (scale: Scale, dim: "x" | "y") => {
-        const {level} = this.model
-        for (let i = 0; i < level; i++) {
-          if (scale instanceof CompositeScale) {
-            scale = scale.source_scale
-          } else {
-            logger.warn(`can't reach sub-coordinate level ${level} for ${scale} in ${dim} dimension; stopped at ${i}`)
-            break
-          }
-        }
-
-        if (scale instanceof CompositeScale) {
-          return scale.target_scale
-        } else {
-          return scale
-        }
-      }
-
-      const {x_scale, y_scale} = rv.coordinates
-      x_scales.push(process(x_scale, "x"))
-      y_scales.push(process(y_scale, "y"))
-    }
+    const {x_target, y_target} = this.plot_view.frame
+    const {renderers, level} = this.model
+    const {x_scales, y_scales} = collect_scales(this.plot_view, renderers, level)
 
     const zoom_info = scale_range(x_scales, y_scales, x_target, y_target, this.factor, x_axis, y_axis)
 

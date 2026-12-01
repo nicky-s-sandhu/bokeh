@@ -3,6 +3,8 @@ export * from "./edit"
 export * from "./gestures"
 export * from "./inspectors"
 
+export {KeyboardTool} from "./keyboard_tool"
+
 export {Tool}        from "./tool"
 export {ToolProxy}   from "./tool_proxy"
 export {ToolMenu}    from "./tool_menu"

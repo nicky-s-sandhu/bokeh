@@ -900,6 +900,53 @@ below:
     See :ref:`ug_interaction_tooltips` for more general information on
     using tooltips with Bokeh.
 
+.. _ug_interaction_tools_keyboard:
+
+Keyboard navigation
+-------------------
+
+KeyboardTool
+~~~~~~~~~~~~
+
+* name: ``'keyboard'``
+* icon: |keyboard_icon|
+
+The keyboard tool allows you to zoom, pan and page a plot with the keyboard:
+
+.. list-table::
+    :header-rows: 1
+
+    * - Key
+      - Action
+    * - ``+`` or ``=``
+      - Zoom in
+    * - ``-`` or ``_``
+      - Zoom out
+    * - Arrow keys
+      - Pan by a fraction of the frame (``pan_factor``)
+    * - Page Up, Page Down
+      - Page up or down (left or right, if ``dimensions="width"``)
+    * - Shift + Page Up, Shift + Page Down
+      - Page left or right
+    * - Home
+      - Reset the plot
+
+Plots are often embedded in pages that use the keyboard themselves, for example
+Jupyter notebooks. To avoid interfering with them, the tool is off by default.
+Use its toolbar icon to turn it on and off. Even when the tool is on, keys are
+handled only if the plot has focus, which is indicated with a solid outline.
+Plots that can be focused have a faint dashed outline, and a hint is shown when
+none of them has focus. Click on a plot to focus it, and click elsewhere (or press Tab) to return the keyboard to
+the page. Unrelated keys and combinations with Ctrl, Alt or Meta are never
+handled, and no key events are sent to Python or to callbacks.
+
+.. note::
+    While the tool is on and the plot has focus, all JupyterLab shortcuts
+    (including, for example, Ctrl+S) are suspended.
+
+.. bokeh-plot:: __REPO__/examples/interaction/tools/keyboard_tool.py
+    :source-position: above
+
 .. _ug_interaction_tools_edit:
 
 Edit tools
@@ -1283,6 +1330,8 @@ control LOD behavior:
 .. |crosshair_icon| image:: /_images/icons/crosshair.svg
     :height: 19px
 .. |hover_icon| image:: /_images/icons/hover.svg
+    :height: 19px
+.. |keyboard_icon| image:: /_images/icons/keyboard.svg
     :height: 19px
 .. |lasso_select_icon| image:: /_images/icons/lasso-select.svg
     :height: 19px

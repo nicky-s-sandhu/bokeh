@@ -26,3 +26,37 @@
   outline: var(--outline-width) var(--outline-style) var(--highlight-color);
   outline-offset: -1px;
 }
+
+// Plots that can receive keys are outlined faintly and the one that does distinctly.
+.bk-events.bk-keyboard {
+  outline: 1px dashed var(--border-color);
+  outline-offset: -1px;
+
+  &:focus {
+    outline: 2px solid var(--active-fg);
+    outline-offset: -2px;
+  }
+}
+
+// A pseudo-element, so that it never intercepts UI events.
+.bk-events.bk-keyboard-hint::after {
+  content: "Click to use keyboard";
+  position: absolute;
+  grid-area: center;
+  place-self: end;
+  box-sizing: border-box;
+  max-width: calc(100% - 8px);
+  margin: 4px;
+  padding: 1px 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  font-family: var(--base-font);
+  font-size: 11px;
+  color: var(--color);
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  opacity: 0.9;
+}

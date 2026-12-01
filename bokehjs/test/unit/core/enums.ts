@@ -300,6 +300,7 @@ describe("enums module", () => {
       "intersect_mode",
       "invert_selection",
       "italic",
+      "keyboard",
       "lasso_select",
       "light_theme",
       "line_edit",

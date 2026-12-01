@@ -7256,6 +7256,13 @@
   InspectTool: {
     __extends__: "GestureTool",
   },
+  KeyboardTool: {
+    __extends__: "Tool",
+    dimensions: "both",
+    zoom_factor: 0.1,
+    pan_factor: 0.1,
+    page_factor: 1.0,
+  },
   LassoSelectTool: {
     __extends__: [
       "Drag",

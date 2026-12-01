@@ -31,6 +31,7 @@ import type {UndoTool} from "./actions/undo_tool"
 import type {RedoTool} from "./actions/redo_tool"
 import type {ResetTool} from "./actions/reset_tool"
 import type {HelpTool} from "./actions/help_tool"
+import type {KeyboardTool} from "./keyboard_tool"
 
 import {IconLike} from "../common/kinds"
 import type {ToolLike} from "./tool_proxy"
@@ -70,6 +71,7 @@ export type ToolAliases = {
   redo:          RedoTool
   reset:         ResetTool
   help:          HelpTool
+  keyboard:      KeyboardTool
 }
 
 export type EventRole = EventType | "multi"

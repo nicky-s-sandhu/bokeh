@@ -212,6 +212,7 @@ describe("default model resolver", () => {
       "IntersectionFilter",
       "InversionFilter",
       "Jitter",
+      "KeyboardTool",
       "Label",
       "LabelSet",
       "LabelingPolicy",

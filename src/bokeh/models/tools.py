@@ -138,6 +138,7 @@ __all__ = (
     'HoverTool',
     'InspectTool',
     'GestureTool',
+    'KeyboardTool',
     'LassoSelectTool',
     'LineEditTool',
     'PanTool',
@@ -1643,6 +1644,55 @@ class ExamineTool(ActionTool):
 class FullscreenTool(ActionTool):
     ''' A tool that allows to enlarge a UI element to fullscreen. '''
 
+class KeyboardTool(Tool):
+    ''' *toolbar icon*: |keyboard_icon|
+
+    The keyboard tool allows to zoom, pan and page a plot with the keyboard. It
+    is off by default and is turned on and off with its toolbar button.
+
+    Keys are handled only when the tool is on *and* the plot has focus, i.e.
+    after clicking on the plot or moving to it with the Tab key. All other keys,
+    and any combinations with Ctrl, Alt or Meta, are left to the web page the
+    plot is embedded in. Key events aren't sent to Python or to callbacks.
+
+    =========================  ============================================
+    Key                        Action
+    =========================  ============================================
+    ``+`` or ``=``             Zoom in
+    ``-`` or ``_``             Zoom out
+    Arrow keys                 Pan by ``pan_factor``
+    Page Up, Page Down         Page up or down by ``page_factor`` (left or
+                               right, if ``dimensions="width"``)
+    Shift + Page Up/Page Down  Page left or right by ``page_factor``
+    Home                       Reset the plot
+    =========================  ============================================
+
+    .. |keyboard_icon| image:: /_images/icons/keyboard.svg
+        :height: 24px
+        :alt: Icon of a computer keyboard representing the keyboard tool in the toolbar.
+
+    '''
+
+    if TYPE_CHECKING:
+        def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+
+    dimensions = Enum(Dimensions, default="both", help="""
+    Which dimensions the keyboard tool is constrained to act in.
+    """)
+
+    zoom_factor = Percent(default=0.1, help="""
+    Percentage of the range to zoom for each key press.
+    """)
+
+    pan_factor = Percent(default=0.1, help="""
+    Fraction of the frame's size to pan by for each press of an arrow key.
+    """)
+
+    page_factor = Percent(default=1.0, help="""
+    Fraction of the frame's size to move by for each press of a paging key.
+    Use a value smaller than 1 to preserve some overlap between the pages.
+    """)
+
 class UndoTool(PlotActionTool):
     ''' *toolbar icon*: |undo_icon|
 
@@ -2060,6 +2110,7 @@ Tool.register_alias("reset", lambda: ResetTool())
 Tool.register_alias("help", lambda: HelpTool())
 Tool.register_alias("examine", lambda: ExamineTool())
 Tool.register_alias("fullscreen", lambda: FullscreenTool())
+Tool.register_alias("keyboard", lambda: KeyboardTool())
 Tool.register_alias("box_edit", lambda: BoxEditTool())
 Tool.register_alias("line_edit", lambda: LineEditTool())
 Tool.register_alias("point_draw", lambda: PointDrawTool())
